@@ -174,6 +174,8 @@ RMSE, MSE, MAE, dan R². Perbandingan terhadap persistence dilaporkan sebagai re
 
 ### 4.7 Sanity check replikasi
 
+Replikasi di sini berarti menjalankan protokol paper — data bulanan, lima fitur, tiga model, split 70/15/15 — bukan mereproduksi angka paper secara identik; tujuannya adalah *sanity check* alur data dan modeling.
+
 Untuk replikasi paper, dataset bulanan (60 observasi) memakai lima input seperti paper — tekanan, temperatur, arah angin **dalam derajat sebagai satu fitur**, RH, dan presipitasi — dengan split 70/15/15 yang menghasilkan 42/9/9 observasi, serta normalisasi Min-Max [−1, 1] yang di-fit pada latih. Paper melaporkan proporsi split dan normalisasi tersebut, tetapi tidak melaporkan seed/penugasan acaknya; `random_state=42` adalah pilihan studi ini. Split acak **disengaja** pada bagian ini untuk meniru paper; aturan split kronologis hanya berlaku pada eksperimen utama.
 
 ---

@@ -41,7 +41,9 @@ def count_data_rows(path: Path) -> int:
     return max(lines - 1, 0)
 
 
-def fetch_month(year: int, month: int, raw_dir: Path = RAW_DIR, retries: int = 3) -> Path:
+def fetch_month(
+    year: int, month: int, raw_dir: Path = RAW_DIR, retries: int = 3
+) -> Path:
     """Unduh satu bulan; file yang sudah lengkap dipakai ulang (resume)."""
     raw_dir = Path(raw_dir)
     raw_dir.mkdir(parents=True, exist_ok=True)
@@ -66,8 +68,12 @@ def fetch_month(year: int, month: int, raw_dir: Path = RAW_DIR, retries: int = 3
     last_error: Exception | None = None
     for attempt in range(retries):
         if attempt:
-            backoff = RETRY_BACKOFF_SECONDS[min(attempt - 1, len(RETRY_BACKOFF_SECONDS) - 1)]
-            print(f"{year}-{month:02d}: percobaan ulang {attempt + 1}/{retries} setelah {backoff}s")
+            backoff = RETRY_BACKOFF_SECONDS[
+                min(attempt - 1, len(RETRY_BACKOFF_SECONDS) - 1)
+            ]
+            print(
+                f"{year}-{month:02d}: percobaan ulang {attempt + 1}/{retries} setelah {backoff}s"
+            )
             time.sleep(backoff)
         try:
             response = requests.get(BASE_URL, params=params, timeout=180)
@@ -78,15 +84,23 @@ def fetch_month(year: int, month: int, raw_dir: Path = RAW_DIR, retries: int = 3
             rows = count_data_rows(part)
             if rows < MIN_ROW_FRACTION * expected_rows:
                 part.unlink(missing_ok=True)
-                raise ValueError(f"respons terpotong: {rows} baris, ekspektasi {expected_rows}")
+                raise ValueError(
+                    f"respons terpotong: {rows} baris, ekspektasi {expected_rows}"
+                )
             part.replace(path)
-            print(f"{year}-{month:02d}: {rows} baris diunduh ({response.content.__len__() / 1e6:.1f} MB)")
+            print(
+                f"{year}-{month:02d}: {rows} baris diunduh ({response.content.__len__() / 1e6:.1f} MB)"
+            )
             return path
-        except Exception as exc:  # noqa: BLE001 - semua kegagalan jaringan/validasi di-retry
+        except (
+            Exception
+        ) as exc:  # noqa: BLE001 - semua kegagalan jaringan/validasi di-retry
             last_error = exc
             print(f"{year}-{month:02d}: gagal ({exc})")
 
-    raise RuntimeError(f"gagal mengunduh {year}-{month:02d} setelah {retries} percobaan: {last_error}")
+    raise RuntimeError(
+        f"gagal mengunduh {year}-{month:02d} setelah {retries} percobaan: {last_error}"
+    )
 
 
 def load_month(path: Path) -> tuple[pd.DataFrame, int]:
@@ -99,13 +113,17 @@ def load_month(path: Path) -> tuple[pd.DataFrame, int]:
     n_duplicates = int(duplicates.sum())
     if n_duplicates:
         sample = raw.loc[duplicates, keys].head(3).to_dict("records")
-        print(f"peringatan: {Path(path).name} memuat {n_duplicates} menit duplikat di sumber; dipakai kemunculan pertama, contoh {sample}")
+        print(
+            f"peringatan: {Path(path).name} memuat {n_duplicates} menit duplikat di sumber; dipakai kemunculan pertama, contoh {sample}"
+        )
         raw = raw.loc[~duplicates]
 
     return raw, n_duplicates
 
 
-def quality_record(year: int, month: int, df: pd.DataFrame, n_duplicates: int = 0) -> dict:
+def quality_record(
+    year: int, month: int, df: pd.DataFrame, n_duplicates: int = 0
+) -> dict:
     days = calendar.monthrange(year, month)[1]
     expected_minutes = days * MINUTES_PER_DAY
     return {
@@ -142,7 +160,9 @@ def main(start: tuple[int, int] = START, end: tuple[int, int] = END) -> None:
             quality_rows.append(quality_record(year, month, df, n_duplicates))
             daily_parts.append(aggregate_daily(df))
             monthly_parts.append(aggregate_monthly(df))
-            print(f"{year}-{month:02d}: {len(df)} menit valid-diparse (total {time.time() - started:.0f}s)")
+            print(
+                f"{year}-{month:02d}: {len(df)} menit valid-diparse (total {time.time() - started:.0f}s)"
+            )
 
     daily = pd.concat(daily_parts).sort_index()
     daily = daily.reindex(pd.date_range("2019-01-01", "2023-12-31", freq="D"))

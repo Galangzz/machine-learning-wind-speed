@@ -23,6 +23,10 @@ VAL_START = pd.Timestamp("2022-01-01")
 VAL_END = pd.Timestamp("2022-12-31")
 TEST_START = pd.Timestamp("2023-01-01")
 
+# Matches results/best_params.json so the decomposition's SVR row is the
+# same configuration as the thesis's best model.
+SVR_PARAMS = {"kernel": "rbf", "C": 1, "epsilon": 0.01, "gamma": "scale"}
+
 
 def fit_evaluate(
     frame: pd.DataFrame,
@@ -33,6 +37,10 @@ def fit_evaluate(
 ) -> dict[str, float | int]:
     """Fit on train+validation and evaluate on the 2023 test split."""
     data = frame.dropna(subset=features + [target]).copy()
+    if isinstance(data[split_col].dtype, pd.PeriodDtype):
+        data[split_col] = data[split_col].dt.to_timestamp()
+    else:
+        data[split_col] = pd.to_datetime(data[split_col])
     train = data[data[split_col] <= TRAIN_END]
     val = data[
         (data[split_col] >= VAL_START) & (data[split_col] <= VAL_END)
@@ -44,7 +52,7 @@ def fit_evaluate(
 
     if model == "svr":
         estimator = make_pipeline(
-            MinMaxScaler(feature_range=(-1, 1)), SVR(kernel="rbf")
+            MinMaxScaler(feature_range=(-1, 1)), SVR(**SVR_PARAMS)
         )
     else:
         estimator = LinearRegression()
@@ -68,7 +76,10 @@ def build_task_decomposition(
 ) -> pd.DataFrame:
     """Compare monthly/daily same-period and daily t+1 on one split."""
     monthly = monthly.copy()
-    monthly["month"] = monthly.index
+    month_index = monthly.index
+    if isinstance(month_index, pd.PeriodIndex):
+        month_index = month_index.to_timestamp()
+    monthly["month"] = pd.to_datetime(month_index)
     daily = daily.copy()
     daily["day"] = daily.index
 

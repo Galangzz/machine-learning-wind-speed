@@ -65,3 +65,12 @@ def test_build_task_decomposition_uses_five_features_for_same_period():
         result["setup"].isin(["Bulanan same-period", "Harian same-period"])
     ]
     assert (same_period["features"] == 5).all()
+
+
+def test_build_task_decomposition_accepts_period_monthly_index():
+    monthly = make_monthly().copy()
+    monthly.index = pd.period_range("2019-01", periods=len(monthly), freq="M")
+    result = build_task_decomposition(
+        monthly, make_daily(), make_sup(), FEATURES_16
+    )
+    assert len(result) == 5

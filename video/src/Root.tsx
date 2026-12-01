@@ -1,5 +1,5 @@
 import {Composition, Still} from 'remotion';
-import {Video} from './Video';
+import {Video, calculateMetadata} from './Video';
 import {Specimen} from './Specimen';
 import {Kit} from './components/Kit';
 
@@ -8,6 +8,8 @@ export const RemotionRoot = () => (
     <Composition
       id="WindForecast"
       component={Video}
+      calculateMetadata={calculateMetadata}
+      defaultProps={{durations: []}}
       durationInFrames={9000}
       fps={30}
       width={1920}

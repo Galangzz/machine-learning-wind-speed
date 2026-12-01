@@ -1,21 +1,42 @@
-import {AbsoluteFill} from 'remotion';
+import {AbsoluteFill, CalculateMetadataFunction, Series, staticFile} from 'remotion';
+import {Audio} from '@remotion/media';
+import {getAudioDuration} from './audio-duration';
+import {SCENES} from './scenes';
+import {useVideoFonts} from './useVideoFonts';
 
-const SCENE_NAMES = [
-  'Kail',
-  'Data dan kontrak t+1',
-  'Disiplin kebocoran',
-  'Lima peramal',
-  'Hasil',
-  'Fitur dan pola error',
-  'Penutup',
-];
+export type VideoProps = {durations: number[]};
 
-export const Video: React.FC = () => (
-  <AbsoluteFill style={{background: '#F6F3EC', color: '#16181D', padding: 96}}>
-    {SCENE_NAMES.map((name, index) => (
-      <div key={name} style={{fontSize: 40}}>
-        {index + 1}. {name}
-      </div>
-    ))}
-  </AbsoluteFill>
-);
+const TAIL_SECONDS = 0.6;
+
+export const calculateMetadata: CalculateMetadataFunction<VideoProps> = async () => {
+  // No try/catch: a missing or renamed MP3 must abort the render, not produce a mute scene.
+  const seconds = await Promise.all(
+    SCENES.map((scene) => getAudioDuration(staticFile(`audio/${scene.file}`)))
+  );
+  const durations = seconds.map((value) => Math.ceil((value + TAIL_SECONDS) * 30));
+  return {
+    durationInFrames: durations.reduce((sum, value) => sum + value, 0),
+    props: {durations},
+  };
+};
+
+export const Video: React.FC<VideoProps> = ({durations}) => {
+  useVideoFonts();
+  if (durations.length !== SCENES.length) {
+    return <AbsoluteFill />;
+  }
+
+  return (
+    <AbsoluteFill>
+      {SCENES.map((scene, index) => {
+        const Scene = scene.Component;
+        return (
+          <Series.Sequence key={scene.id} durationInFrames={durations[index]}>
+            <Audio src={staticFile(`audio/${scene.file}`)} />
+            <Scene />
+          </Series.Sequence>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};

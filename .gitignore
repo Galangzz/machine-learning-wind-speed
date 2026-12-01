@@ -14,3 +14,9 @@ data/raw/
 
 # Notebooks
 .ipynb_checkpoints/
+
+# video build artifacts
+video/node_modules/
+video/out/frames/
+video/.remotion/
+video/*.png

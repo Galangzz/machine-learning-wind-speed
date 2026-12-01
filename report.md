@@ -7,7 +7,7 @@
 
 ## Abstrak
 
-Penelitian ini melakukan replikasi ringan Altork (2025) sebagai *sanity check*, lalu memperluasnya menjadi tugas peramalan yang operasional: memprediksi rata-rata kecepatan angin harian pada ketinggian 50 m untuk hari t+1 menggunakan data National Wind Technology Center M2, Boulder, Colorado, periode 2019–2023. Data satu menit dari MIDC diagregasi menjadi 1.826 observasi harian dan 60 observasi bulanan. Replikasi bulanan memakai lima input dan split acak 70/15/15 seperti paper, sedangkan eksperimen utama memakai 16 fitur (delapan lag kecepatan angin, arah angin dalam sin/cos, empat variabel meteorologi, dan dua fitur kalender) dengan split kronologis: latih 2019–2021, validasi 2022, uji 2023. Lima predictor dibandingkan: persistence, Linear Regression, SVR RBF, Fine Tree, dan Random Forest. Pada data uji 2023, seluruh model ML mengalahkan persistence; SVR memberikan RMSE terendah 2,0042 m/s (reduksi 23,74% terhadap persistence 2,6282 m/s), diikuti Random Forest 2,0089 m/s, Linear Regression 2,0272 m/s, dan Fine Tree 2,1515 m/s. Namun R² terbaik hanya 0,0827, jauh di bawah R² 0,97 yang dilaporkan paper. Selisih ini bukan kegagalan implementasi, melainkan konsekuensi dari perubahan protokol: paper melakukan regresi *same-period* pada data bulanan yang telah dihaluskan, sedangkan studi ini meramalkan nilai yang belum teramati pada resolusi harian.
+Penelitian ini melakukan replikasi ringan Altork (2025) sebagai *sanity check*, lalu memperluasnya menjadi tugas peramalan yang operasional: memprediksi rata-rata kecepatan angin harian pada ketinggian 50 m untuk hari t+1 menggunakan data National Wind Technology Center M2, Boulder, Colorado, periode 2019–2023. Data satu menit dari MIDC diagregasi menjadi 1.826 observasi harian dan 60 observasi bulanan. Replikasi bulanan memakai lima input dan split acak 70/15/15 seperti paper, sedangkan eksperimen utama memakai 16 fitur (delapan lag kecepatan angin, arah angin dalam sin/cos, empat variabel meteorologi, dan dua fitur kalender) dengan split kronologis: latih 2019–2021, validasi 2022, uji 2023. Lima predictor dibandingkan: persistence, Linear Regression, SVR RBF, Fine Tree, dan Random Forest. Pada data uji 2023, seluruh model ML mengalahkan persistence; SVR memberikan RMSE terendah 2,0042 m/s (reduksi 23,74% terhadap persistence 2,6282 m/s), diikuti Random Forest 2,0089 m/s, Linear Regression 2,0272 m/s, dan Fine Tree 2,1515 m/s. Namun R² terbaik hanya 0,0827. Ada dua penurunan yang berbeda: replikasi bulanan sendiri hanya mencapai 0,4819, bukan 0,97 (*replication gap*), dan tugas harian t+1 menurunkannya lagi menjadi 0,0827 (*task gap*). Dekomposisi dengan split kronologis yang sama menunjukkan R² turun dari 0,4885 (bulanan *same-period*) ke 0,2694 (harian *same-period*) karena hilangnya smoothing, lalu ke 0,0916 (harian t+1, lima fitur) karena hilangnya informasi hari target. Ini bukan kegagalan implementasi.
 
 **Kata kunci:** peramalan kecepatan angin, t+1, NWTC M2, SVR, Random Forest, persistence baseline
 
@@ -311,11 +311,21 @@ Rata-rata residual adalah −0,2546 m/s dengan standar deviasi 1,9907 m/s: model
 
 ### 7.1 Mengapa R² turun drastis?
 
-R² maksimum pada tugas t+1 adalah 0,0827, sedangkan replikasi bulanan mencapai 0,4819 dan paper melaporkan 0,97. Penurunan ini bukan tanda pipeline rusak, melainkan konsekuensi dari tiga perubahan protokol yang semuanya sudah terverifikasi:
+R² maksimum pada tugas t+1 adalah 0,0827, sedangkan replikasi bulanan mencapai 0,4819 dan paper melaporkan 0,97. Ada dua penurunan yang berbeda dan tidak boleh dicampur.
 
-1. **Penghalusan agregasi.** Rata-rata bulanan hampir menghapus varians harian. Standar deviasi target bulanan hanya 0,7070 m/s, sedangkan target harian 2,1418 m/s — tiga kali lipat lebih besar.
-2. **Horizon peramalan.** Regresi *same-period* memakai informasi pada periode yang sama dengan target; peramalan t+1 hanya boleh memakai informasi sampai akhir hari t.
-3. **Hilangnya lag.** Paper tidak memakai fitur historis, sehingga perbandingannya bukan perbandingan tugas yang sama. Pada studi ini lag justru tersedia dan tetap tidak cukup untuk mencapai R² tinggi.
+**Replication gap (0,97 → 0,4819).** Paper melaporkan R² 0,97, sedangkan replikasi bulanan studi ini mencapai 0,4819. Gap ini bukan akibat tugas harian, karena keduanya bulanan *same-period*. Penyebabnya adalah split 9 titik yang tidak dilaporkan, ketidaklengkapan detail hyperparameter/agregasi, dan varians target uji yang tersirat. Table 1 paper mencatat varians kecepatan angin bulanan 0,50 (std 0,71); dengan MSE 0,087352 dan R² 0,97, varians target uji yang tersirat adalah 2,91, sekitar 99,9% dari maksimum 9 titik dalam rentang data paper (2,916). Artinya, split paper kemungkinan sangat ekstrem, bukan split acak biasa. Dalam 1.000 split acak pada data studi, maksimum R² adalah 0,9160 dan tidak ada yang mencapai 0,97.
+
+**Task gap (0,4819 → 0,0827).** Empat setup memakai split kronologis yang sama (latih 2019–2021, validasi 2022, uji 2023); tabel di bawah menambahkan satu baris SVR untuk menghubungkan dekomposisi dengan model terbaik §6.1. Hasilnya ada di `results/task_decomposition.csv`.
+
+| Setup | Fitur | Model | n uji | R² | RMSE (m/s) |
+|---|---:|---|---:|---:|---:|
+| Bulanan *same-period* | 5 | LR | 12 | 0,4885 | 0,3835 |
+| Harian *same-period* | 5 | LR | 365 | 0,2694 | 1,7887 |
+| Harian t+1 | 5 | LR | 365 | 0,0916 | 1,9945 |
+| Harian t+1 | 16 | LR | 365 | 0,0615 | 2,0272 |
+| Harian t+1 | 16 | SVR | 365 | 0,0827 | 2,0042 |
+
+Dari bulanan *same-period* ke harian *same-period*, R² turun dari 0,4885 ke 0,2694 — ini efek resolusi: rata-rata bulanan menghaluskan variasi harian. Dari harian *same-period* ke harian t+1 dengan lima fitur, R² turun dari 0,2694 ke 0,0916 — ini efek horizon: informasi hari target dihapus. Menambah 16 fitur tidak meningkatkan LR (0,0615) dan hanya sedikit membantu SVR (0,0827). Jadi penurunan besar berasal dari hilangnya smoothing dan hilangnya informasi hari target, bukan dari pilihan model. Penjelasan lama “hilangnya lag” tidak dipakai lagi karena paper memang tidak memakai lag; studi ini justru menambah lag, dan lag tidak cukup menutup gap.
 
 ### 7.2 Apakah model non-linear mengungguli Linear Regression?
 
@@ -358,7 +368,7 @@ Selain alasan pada 7.1, replikasi bulanan juga tidak mereproduksi angka paper (R
 1. **Model yang menang pada data bulanan tidak otomatis menang pada tugas t+1.** Linear Regression menang pada replikasi bulanan (RMSE 0,4923; R² 0,4819), tetapi pada tugas t+1 SVR memberikan RMSE terendah (2,0042 m/s), meskipun selisihnya dari Linear Regression hanya 1,1%.
 2. **Random Forest tidak mengungguli model lain secara bermakna.** RMSE-nya 2,0089 m/s, hanya 0,0046 m/s di atas SVR, dan unggul hanya dalam RMSE validasi 2022 (1,9725).
 3. **Fitur paling berpengaruh adalah arah angin (`wind_dir_sin` 0,0381; `wind_dir_cos` 0,0312) dan musim (`doy_cos` 0,0306), bukan temperatur** (0,0262). Klaim dominasi temperatur pada paper tidak berlaku pada tugas t+1 di lokasi ini.
-4. **Performa turun drastis ketika tugas diubah menjadi peramalan t+1:** R² dari 0,4819 (bulanan *same-period*) menjadi 0,0827 (harian t+1). Penurunan ini mencerminkan hilangnya penghalusan dan hilangnya informasi masa depan, bukan kegagalan implementasi.
+4. **Performa turun drastis ketika tugas diubah menjadi peramalan t+1:** R² dari 0,4819 (bulanan *same-period*) menjadi 0,0827 (harian t+1). Dekomposisi menunjukkan penurunan 0,4819→0,2694 berasal dari hilangnya smoothing bulanan, dan 0,2694→0,0916 dari hilangnya informasi hari target. Sebelum itu, replikasi bulanan sendiri hanya mencapai 0,4819, bukan 0,97; selisih 0,97→0,48 adalah *replication gap* yang dijelaskan oleh split 9 titik dan detail paper yang tidak lengkap.
 5. **Semua model ML mengalahkan persistence** (reduksi RMSE 18,14%–23,74%) pada setiap musim dan level kecepatan angin, sehingga informasi historis memiliki nilai prediktif nyata — tetapi error absolut 2,0042 m/s masih terlalu besar untuk keputusan operasional tanpa interval ketidakpastian.
 
 ---

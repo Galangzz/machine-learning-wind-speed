@@ -22,6 +22,19 @@ const ALLOWED = ['# hanya dari masa lalu', 'out[columns] = out[columns].ffill(li
 
 const DAY_CELLS = ['t−2', 't−1', 't', 't+1'];
 
+const TRAPS = [
+  {kode: 'MST = 100', arti: 'berarti 01:00, bukan 01:40'},
+  {kode: 'sentinel −7999', arti: 'menjadi NaN sebelum agregasi'},
+  {kode: 'presipitasi 00:01', arti: 'buang menit nol, ambil max harian'},
+];
+
+const TrapCard: React.FC<{trap: (typeof TRAPS)[number]; index: number}> = ({trap, index}) => (
+  <div style={{...useEnter(1080 + index * 14), flex: 1, borderTop: `1px solid ${T.rule}`, paddingTop: 10}}>
+    <div style={{fontFamily: FONT.mono, fontSize: 18, color: T.ink}}>{trap.kode}</div>
+    <div style={{fontFamily: FONT.body, fontSize: 16, color: T.muted, marginTop: 4}}>{trap.arti}</div>
+  </div>
+);
+
 const LeakDiagram: React.FC<{enterAt: number}> = ({enterAt}) => {
   const arrow = useProgress(enterAt + 60, 24);
   const strike = useProgress(enterAt + 100, 12);
@@ -37,7 +50,7 @@ const LeakDiagram: React.FC<{enterAt: number}> = ({enterAt}) => {
       <div style={{fontFamily: FONT.body, fontSize: 16, letterSpacing: 1.8, textTransform: 'uppercase', color: T.muted}}>
         apa yang benar-benar masuk ke fitur hari t
       </div>
-      <svg width={900} height={230} style={{display: 'block', marginTop: 10}}>
+      <svg width={1120} height={230} style={{display: 'block', marginTop: 10}}>
         {DAY_CELLS.map((label, index) => {
           const x = left + index * (cellW + gap);
           const isTarget = label === 't+1';
@@ -140,23 +153,8 @@ export const Scene03Leakage: React.FC = () => {
           opacity: interpolate(frame, [1080, 1130, 1270, 1320], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}),
         }}
       >
-        {[
-          {kode: 'MST = 100', arti: 'berarti 01:00, bukan 01:40'},
-          {kode: 'sentinel −7999', arti: 'menjadi NaN sebelum agregasi'},
-          {kode: 'presipitasi 00:01', arti: 'buang menit nol, ambil max harian'},
-        ].map((trap, index) => (
-          <div
-            key={trap.kode}
-            style={{
-              ...useEnter(1080 + index * 14),
-              flex: 1,
-              borderTop: `1px solid ${T.rule}`,
-              paddingTop: 10,
-            }}
-          >
-            <div style={{fontFamily: FONT.mono, fontSize: 18, color: T.ink}}>{trap.kode}</div>
-            <div style={{fontFamily: FONT.body, fontSize: 16, color: T.muted, marginTop: 4}}>{trap.arti}</div>
-          </div>
+        {TRAPS.map((trap, index) => (
+          <TrapCard key={trap.kode} trap={trap} index={index} />
         ))}
       </div>
 

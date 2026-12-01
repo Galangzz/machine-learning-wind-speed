@@ -1,14 +1,16 @@
 import {interpolate, useCurrentFrame} from 'remotion';
-import daily from '../data/daily.json';
+import monthly from '../data/monthly.json';
 import meta from '../data/meta.json';
 import {SceneShell} from '../components/SceneShell';
 import {Kicker} from '../components/Kicker';
 import {useEnter, useProgress} from '../anim';
 import {FONT, T, TYPE, fmt} from '../theme';
 
-const TICKS = 1440;
-const DAYS = 1826;
-const MONTHS = 60;
+const MINUTES_PER_DAY = 1440;
+const TICKS = MINUTES_PER_DAY;
+const DAYS = meta.days;
+const MONTHS = meta.months;
+const RAW_MINUTES = meta.days * MINUTES_PER_DAY;
 
 const Ticks: React.FC<{count: number; width: number; height: number; color: string; opacity: number; groupEvery: number}> = ({
   count,
@@ -38,21 +40,15 @@ const Ticks: React.FC<{count: number; width: number; height: number; color: stri
 };
 
 const Months: React.FC<{width: number; height: number; progress: number}> = ({width, height, progress}) => {
-  const barWidth = width / MONTHS;
-  const values = (daily.values as (number | null)[]).filter((value): value is number => value !== null);
-  const monthly: number[] = [];
-  for (let index = 0; index < MONTHS; index += 1) {
-    const slice = values.slice(Math.round((index * values.length) / MONTHS), Math.round(((index + 1) * values.length) / MONTHS));
-    monthly.push(slice.reduce((sum, value) => sum + value, 0) / slice.length);
-  }
-  const max = Math.max(...monthly);
+  const barWidth = width / monthly.values.length;
+  const max = Math.max(...monthly.values);
   return (
     <svg width={width} height={height} style={{display: 'block'}}>
-      {monthly.map((value, index) => {
+      {monthly.values.map((value, index) => {
         const barHeight = (value / max) * height * Math.min(1, Math.max(0, progress * 1.6 - index * 0.01));
         return (
           <rect
-            key={index}
+            key={monthly.periods[index]}
             x={index * barWidth + barWidth * 0.18}
             y={height - barHeight}
             width={barWidth * 0.64}
@@ -163,7 +159,7 @@ export const Scene02Data: React.FC = () => {
               lima tahun rekaman pada resolusi satu menit
             </div>
             <Ticks count={TICKS} width={1180} height={60} color={T.rule} opacity={useProgress(200, 20)} groupEvery={60} />
-            <Counter value={fmt(2629440, 0)} label="menit mentah" enterAt={210} />
+            <Counter value={fmt(RAW_MINUTES, 0)} label="menit mentah" enterAt={210} />
           </div>
 
           <div style={useEnter(330)}>
@@ -171,7 +167,7 @@ export const Scene02Data: React.FC = () => {
               diagregasi menjadi hari
             </div>
             <Ticks count={DAYS} width={1180} height={60} color={T.accent} opacity={useProgress(330, 24) * 0.55} groupEvery={30} />
-            <Counter value={fmt(meta.days, 0)} label="hari" enterAt={340} />
+            <Counter value={fmt(DAYS, 0)} label="hari" enterAt={340} />
           </div>
 
           <div style={useEnter(470)}>
@@ -179,7 +175,7 @@ export const Scene02Data: React.FC = () => {
               dan bulan — dihitung langsung dari data satu menit, bukan dari rata-rata harian
             </div>
             <Months width={1180} height={86} progress={monthProgress} />
-            <Counter value={fmt(meta.months, 0)} label="bulan" enterAt={480} />
+            <Counter value={fmt(MONTHS, 0)} label="bulan" enterAt={480} />
           </div>
         </div>
       </div>

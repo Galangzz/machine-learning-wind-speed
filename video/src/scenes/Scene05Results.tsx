@@ -85,7 +85,7 @@ export const Scene05Results: React.FC = () => {
           steps={[
             {value: meta.paperR2, label: 'paper · bulanan, same-period', tone: 'accent'},
             {value: meta.sanityR2, label: 'replikasi bulanan · same-period', tone: 'mute'},
-            {value: 0.0827, label: 'studi ini · peramalan harian t+1', tone: 'danger'},
+            {value: SVR?.r2 ?? 0, label: 'studi ini · peramalan harian t+1', tone: 'danger'},
           ]}
           enterAt={950}
         />

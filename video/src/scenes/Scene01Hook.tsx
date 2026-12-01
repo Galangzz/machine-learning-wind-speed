@@ -1,6 +1,7 @@
 import {interpolate, useCurrentFrame} from 'remotion';
 import daily from '../data/daily.json';
 import meta from '../data/meta.json';
+import metrics from '../data/metrics.json';
 import {SceneShell} from '../components/SceneShell';
 import {Kicker} from '../components/Kicker';
 import {IDENTITY} from '../identity';
@@ -25,6 +26,9 @@ const windPath = (): string => {
 
 const PATH = windPath();
 
+const SVR = metrics.models.find((model) => model.name === 'SVR');
+if (!SVR) throw new Error('SVR missing from metrics.json');
+
 export const Scene01Hook: React.FC = () => {
   const frame = useCurrentFrame();
   const lineProgress = interpolate(frame, [110, 460], [0, 1], {
@@ -33,12 +37,12 @@ export const Scene01Hook: React.FC = () => {
   });
 
   const fallStart = 990;
-  const r2 = interpolate(frame, [fallStart, fallStart + 48], [meta.paperR2, 0.0827], {
+  const r2 = interpolate(frame, [fallStart, fallStart + 48], [meta.paperR2, SVR.r2], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
   const fell = frame >= fallStart + 40;
-  const r2Text = fell ? fmt(0.0827, 4) : r2 >= 0.1 ? fmt(r2, 2) : fmt(r2, 4);
+  const r2Text = fell ? fmt(SVR.r2, 4) : r2 >= 0.1 ? fmt(r2, 2) : fmt(r2, 4);
 
   return (
     <SceneShell index={1} total={7} kicker="Tugas akhir · Machine Learning">

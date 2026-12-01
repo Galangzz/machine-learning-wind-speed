@@ -90,7 +90,7 @@ export const Scene04Models: React.FC = () => {
 
       <div style={{display: 'flex', gap: 56, marginTop: 40}}>
         <div>
-          <Kicker text="16 fitur masuk" enterAt={480} tone="accent" />
+          <Kicker text={`${meta.features} fitur masuk`} enterAt={480} tone="accent" />
           <FeatureGrid features={FEATURES} groups={GROUPS} enterAt={500} />
           <FeatureLegend groups={GROUPS} enterAt={560} />
         </div>

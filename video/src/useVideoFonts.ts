@@ -9,6 +9,8 @@ export const useVideoFonts = (): void => {
     loadVideoFonts()
       .then(() => continueRender(handle))
       .catch((error) => {
+        // release the handle so the render fails immediately with this error
+        continueRender(handle);
         throw error;
       });
   }, [handle]);

@@ -11,6 +11,8 @@ import {Stat} from './Stat';
 import {Terminal} from './Terminal';
 import metrics from '../data/metrics.json';
 import features from '../data/features.json';
+import pytest from '../data/pytest.json';
+import meta from '../data/meta.json';
 import {T, TYPE, fmt} from '../theme';
 import {useVideoFonts} from '../useVideoFonts';
 
@@ -25,6 +27,8 @@ const Section: React.FC<{name: string; children: React.ReactNode}> = ({name, chi
 
 export const Kit: React.FC = () => {
   useVideoFonts();
+  const svr = metrics.models.find((model) => model.name === 'SVR');
+  if (!svr) throw new Error('SVR missing from metrics.json');
   const rows = [...metrics.models]
     .sort((a, b) => b.rmse - a.rmse)
     .map((model) => ({
@@ -40,7 +44,7 @@ export const Kit: React.FC = () => {
           <Kicker text="kontrak informasi" enterAt={0} tone="accent" />
         </Section>
         <Section name="Stat">
-          <Stat value={fmt(0.0827, 4)} label="R² maksimum pada tugas t+1" tone="danger" enterAt={0} />
+          <Stat value={fmt(svr.r2, 4)} label="R² maksimum pada tugas t+1" tone="danger" enterAt={0} />
         </Section>
 
         <Section name="Callout">
@@ -76,14 +80,14 @@ export const Kit: React.FC = () => {
         </Section>
 
         <Section name="Terminal">
-          <Terminal typing="uv run pytest -q" lines={['...............                                      [100%]', '15 passed in 1.36s']} enterAt={0} />
+          <Terminal typing="uv run pytest -q" lines={pytest.lines} enterAt={0} />
         </Section>
         <Section name="SplitBar">
           <SplitBar
             segments={[
-              {label: 'latih 2019–2021', value: 1078, tone: 'mute'},
-              {label: 'validasi 2022', value: 365, tone: 'mute'},
-              {label: 'uji 2023', value: 365, tone: 'accent'},
+              {label: 'latih 2019–2021', value: meta.train, tone: 'mute'},
+              {label: 'validasi 2022', value: meta.val, tone: 'mute'},
+              {label: 'uji 2023', value: meta.test, tone: 'accent'},
             ]}
             note="TIDAK ADA SHUFFLING"
             enterAt={0}
@@ -100,9 +104,9 @@ export const Kit: React.FC = () => {
         <Section name="R2Ladder">
           <R2Ladder
             steps={[
-              {value: 0.97, label: 'paper · bulanan same-period', tone: 'accent'},
-              {value: 0.4819, label: 'replikasi bulanan', tone: 'mute'},
-              {value: 0.0827, label: 'harian t+1', tone: 'danger'},
+              {value: meta.paperR2, label: 'paper · bulanan same-period', tone: 'accent'},
+              {value: meta.sanityR2, label: 'replikasi bulanan', tone: 'mute'},
+              {value: svr.r2, label: 'harian t+1', tone: 'danger'},
             ]}
             enterAt={0}
           />

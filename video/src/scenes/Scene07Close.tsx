@@ -1,48 +1,79 @@
 import {interpolate, useCurrentFrame} from 'remotion';
 import {SceneShell} from '../components/SceneShell';
 import {useEnter} from '../anim';
-import {FONT, T, TYPE} from '../theme';
+import {FONT, T, TYPE, fmt} from '../theme';
 import {IDENTITY} from '../identity';
+import metrics from '../data/metrics.json';
+import meta from '../data/meta.json';
+
+const SVR = metrics.models.find((model) => model.name === 'SVR');
+const LR = metrics.models.find((model) => model.name === 'Linear Regression');
+if (!SVR || !LR) throw new Error('SVR or Linear Regression missing from metrics.json');
+
+const COMPLEXITY_GAIN_PCT = ((LR.rmse - SVR.rmse) / LR.rmse) * 100;
 
 const TAKEAWAYS = [
-  {kode: '01', teks: 'Protokol evaluasi menentukan arti sebuah angka.', detail: 'R² 0,97 dan R² 0,0827 mengukur dua tugas yang berbeda.'},
-  {kode: '02', teks: 'Kompleksitas model bukan kuncinya.', detail: 'SVR hanya 1,1% lebih baik daripada Linear Regression.'},
-  {kode: '03', teks: 'Error 2 m/s belum cukup untuk operasi.', detail: 'Perlu interval ketidakpastian sebelum dipakai untuk penjadwalan.'},
+  {
+    kode: '01',
+    teks: 'Protokol evaluasi menentukan arti sebuah angka.',
+    detail: `R² ${fmt(meta.paperR2, 2)} dan R² ${fmt(SVR.r2, 4)} mengukur dua tugas yang berbeda.`,
+  },
+  {
+    kode: '02',
+    teks: 'Kompleksitas model bukan kuncinya.',
+    detail: `SVR hanya ${fmt(COMPLEXITY_GAIN_PCT, 1)}% lebih baik daripada Linear Regression.`,
+  },
+  {
+    kode: '03',
+    teks: 'Error 2 m/s belum cukup untuk operasi.',
+    detail: 'Perlu interval ketidakpastian sebelum dipakai untuk penjadwalan.',
+  },
 ];
+
+const TakeawayRow: React.FC<{item: (typeof TAKEAWAYS)[number]; index: number}> = ({item, index}) => (
+  <div
+    style={{
+      ...useEnter(60 + index * 90),
+      display: 'flex',
+      gap: 28,
+      alignItems: 'baseline',
+      borderTop: `1px solid ${T.rule}`,
+      paddingTop: 18,
+    }}
+  >
+    <div style={{fontFamily: FONT.mono, fontSize: 17, color: T.muted, width: 34}}>{item.kode}</div>
+    <div style={{flex: 1}}>
+      <div style={{fontFamily: FONT.display, fontSize: 40, fontWeight: 600, lineHeight: 1.2}}>{item.teks}</div>
+      <div style={{fontFamily: FONT.body, fontSize: TYPE.small, color: T.muted, marginTop: 6}}>{item.detail}</div>
+    </div>
+  </div>
+);
 
 export const Scene07Close: React.FC = () => {
   const frame = useCurrentFrame();
-  const takeaways = interpolate(frame, [0, 60], [1, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const cardOut = interpolate(frame, [560, 640], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const cardIn = interpolate(frame, [600, 680], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 
   return (
     <SceneShell index={7} total={7} kicker="Penutup">
-      <div style={{position: 'absolute', inset: 0, opacity: cardOut, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 26}}>
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          opacity: cardOut,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          gap: 26,
+        }}
+      >
         <div style={{...useEnter(0), fontFamily: FONT.display, fontSize: 50, fontWeight: 600, marginBottom: 6}}>
           Tiga hal yang bisa dibawa pulang
         </div>
 
         {TAKEAWAYS.map((item, index) => (
-          <div
-            key={item.kode}
-            style={{
-              ...useEnter(60 + index * 90),
-              display: 'flex',
-              gap: 28,
-              alignItems: 'baseline',
-              borderTop: `1px solid ${T.rule}`,
-              paddingTop: 18,
-            }}
-          >
-            <div style={{fontFamily: FONT.mono, fontSize: 17, color: T.muted, width: 34}}>{item.kode}</div>
-            <div style={{flex: 1}}>
-              <div style={{fontFamily: FONT.display, fontSize: 40, fontWeight: 600, lineHeight: 1.2}}>{item.teks}</div>
-              <div style={{fontFamily: FONT.body, fontSize: TYPE.small, color: T.muted, marginTop: 6}}>{item.detail}</div>
-            </div>
-          </div>
+          <TakeawayRow key={item.kode} item={item} index={index} />
         ))}
-        <div style={{opacity: takeaways}} />
       </div>
 
       <div style={{position: 'absolute', inset: 0, opacity: cardIn, display: 'flex', flexDirection: 'column', justifyContent: 'center'}}>

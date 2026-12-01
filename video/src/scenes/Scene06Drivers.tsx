@@ -16,6 +16,11 @@ const toneFor = (feature: string): string => {
 };
 
 
+const SEASON_MAX = Math.max(
+  ...errors.bySeason.map((row) => row.rmse),
+  1
+);
+
 const seasonValue = (season: string, model: string): number => {
   const row = errors.bySeason.find((entry) => entry.season === season && entry.model === model);
   if (!row) throw new Error(`missing season row ${season}/${model}`);
@@ -32,8 +37,7 @@ const SeasonColumn: React.FC<{season: string; index: number}> = ({season, index}
   const svr = seasonValue(season, 'SVR');
   const persistence = seasonValue(season, 'Persistence');
   const p = useProgress(560 + index * 16, 24);
-  const max = 4;
-  const scale = (value: number) => (value / max) * 190 * p;
+  const scale = (value: number) => (value / SEASON_MAX) * 190 * p;
 
   return (
     <div style={{flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8}}>

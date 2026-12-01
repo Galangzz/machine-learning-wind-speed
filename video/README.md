@@ -71,3 +71,7 @@ wajib dipertahankan bila video dipublikasikan.
 - Tidak ada musik latar; tidak ada logo institusi (tidak tersedia berkasnya).
 - Angka pada layar berasal dari `results/`; bila notebook dijalankan ulang dan
   hasilnya berubah, jalankan `npm run data` dan render ulang.
+- Pemisah ribuan pada video memakai titik (`1.826`) mengikuti konvensi Indonesia;
+  rencana awal menyebut thin space. Desimal tetap koma (`2,0042`).
+- `npm run lint` (`eslint src && tsc`) adalah gerbang wajib: ia menangkap hook
+  yang dipanggil di dalam loop sebelum sempat menjadi error render.

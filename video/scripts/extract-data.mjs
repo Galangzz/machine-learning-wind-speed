@@ -75,6 +75,11 @@ const ranked = featureRows
   .sort((a, b) => b.permutation - a.permutation);
 
 assert(ranked[0].feature === 'wind_dir_sin', `top feature changed: ${ranked[0].feature}`);
+assert(ranked[1].feature === 'wind_dir_cos', `rank 2 feature changed: ${ranked[1].feature}`);
+assert(
+  ranked[3].feature === 'temperature_50m',
+  `the narration says temperature is rank 4, but rank 4 is ${ranked[3].feature}`
+);
 
 // --- errors --------------------------------------------------------------
 const seasonRows = readCsv('results/error_by_season.csv').map((row) => ({
@@ -123,6 +128,11 @@ assert(
 
 const monthlyRows = readCsv('data/processed/monthly.csv');
 assert(monthlyRows.length === 60, 'monthly.csv row count changed');
+const monthly = {
+  periods: monthlyRows.map((row) => row.month),
+  values: monthlyRows.map((row) => num(row.wind_speed_50m, `${row.month} monthly mean`)),
+};
+assert(monthly.values.length === 60, 'monthly series must have 60 points');
 
 const meta = {
   days: 1826,
@@ -146,9 +156,12 @@ assert(
 const pytestPath = path.resolve(HERE, '../public/data/pytest.txt');
 assert(fs.existsSync(pytestPath), 'public/data/pytest.txt missing: capture real pytest output');
 const pytestLines = fs.readFileSync(pytestPath, 'utf8').trim().split(/\r?\n/);
+const passedLine = pytestLines.find((line) => /^\d+ passed/.test(line));
+assert(passedLine, 'pytest.txt does not contain a "<n> passed" line');
+const passedCount = Number(passedLine.match(/^(\d+) passed/)[1]);
 assert(
-  pytestLines.some((line) => /^\d+ passed/.test(line)),
-  'pytest.txt does not contain a "<n> passed" line'
+  passedCount === 15,
+  `the narration says "lima belas unit test" but the captured run reports ${passedCount}`
 );
 
 // --- write ---------------------------------------------------------------
@@ -157,6 +170,7 @@ const write = (name, value) =>
   fs.writeFileSync(path.join(OUT, name), `${JSON.stringify(value, null, 2)}\n`);
 
 write('pytest.json', {lines: pytestLines});
+write('monthly.json', monthly);
 
 write('metrics.json', metrics);
 write('features.json', {ranked});

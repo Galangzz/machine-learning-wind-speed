@@ -1,6 +1,8 @@
 import {AbsoluteFill} from 'remotion';
 import {FONT, PAD, T, TYPE, fmt} from './theme';
 import {useVideoFonts} from './useVideoFonts';
+import pytest from './data/pytest.json';
+import metrics from './data/metrics.json';
 
 const swatches: {name: string; value: string}[] = [
   {name: 'bg', value: T.bg},
@@ -16,6 +18,8 @@ const swatches: {name: string; value: string}[] = [
 
 export const Specimen: React.FC = () => {
   useVideoFonts();
+  const svr = metrics.models.find((model) => model.name === 'SVR');
+  if (!svr) throw new Error('SVR missing from metrics.json');
 
   return (
     <AbsoluteFill style={{backgroundColor: T.bg, color: T.ink, padding: PAD}}>
@@ -34,7 +38,7 @@ export const Specimen: React.FC = () => {
       <div style={{display: 'flex', gap: 64, marginTop: 48}}>
         <div style={{fontFamily: FONT.body, fontSize: TYPE.body, width: 760}}>
           <div style={{fontWeight: 600, marginBottom: 8}}>Inter SemiBold — 30 px</div>
-          <div style={{fontWeight: 500, marginBottom: 8}}>Inter Medium — 30 px, R² {fmt(0.0827, 4)}</div>
+          <div style={{fontWeight: 500, marginBottom: 8}}>Inter Medium — 30 px, R² {fmt(svr.r2, 4)}</div>
           <div style={{fontWeight: 400, color: T.muted}}>
             Inter Regular — arah angin menempati dua peringkat teratas, disusul musim, baru temperatur.
           </div>
@@ -43,7 +47,7 @@ export const Specimen: React.FC = () => {
         <div style={{fontFamily: FONT.mono, fontSize: 24, background: T.surface, border: `1px solid ${T.rule}`, padding: 24, flex: 1}}>
           <div style={{color: T.muted}}># scripts/preprocess.py</div>
           <div>out[columns] = out[columns].ffill(limit=limit)</div>
-          <div style={{color: T.accent}}>15 passed in 1.36s</div>
+          <div style={{color: T.accent}}>{pytest.lines[pytest.lines.length - 1]}</div>
         </div>
       </div>
 

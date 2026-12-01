@@ -5,11 +5,10 @@ type Props = {
   index: number;
   total: number;
   kicker: string;
-  title?: string;
   children: React.ReactNode;
 };
 
-export const SceneShell: React.FC<Props> = ({index, total, kicker, title, children}) => {
+export const SceneShell: React.FC<Props> = ({index, total, kicker, children}) => {
   const frame = useCurrentFrame();
   const {durationInFrames} = useVideoConfig();
   const progress = Math.min(1, frame / Math.max(1, durationInFrames - 1));
@@ -37,20 +36,7 @@ export const SceneShell: React.FC<Props> = ({index, total, kicker, title, childr
       </div>
 
       <div style={{position: 'absolute', inset: `${PAD * 1.2}px ${PAD}px ${PAD}px ${PAD}px`}}>
-        {title ? (
-          <div
-            style={{
-              fontFamily: FONT.display,
-              fontWeight: 600,
-              fontSize: TYPE.h2,
-              lineHeight: 1.05,
-              marginBottom: 36,
-            }}
-          >
-            {title}
-          </div>
-        ) : null}
-        <div style={{position: 'relative', height: title ? 'calc(100% - 110px)' : '100%'}}>{children}</div>
+        <div style={{position: 'relative', height: '100%'}}>{children}</div>
       </div>
 
       <div

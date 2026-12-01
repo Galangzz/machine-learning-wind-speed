@@ -142,10 +142,21 @@ assert(
   'split sizes no longer match the 1.808 supervised rows in report.md §4.3'
 );
 
+// --- captured test output -------------------------------------------------
+const pytestPath = path.resolve(HERE, '../public/data/pytest.txt');
+assert(fs.existsSync(pytestPath), 'public/data/pytest.txt missing: capture real pytest output');
+const pytestLines = fs.readFileSync(pytestPath, 'utf8').trim().split(/\r?\n/);
+assert(
+  pytestLines.some((line) => /^\d+ passed/.test(line)),
+  'pytest.txt does not contain a "<n> passed" line'
+);
+
 // --- write ---------------------------------------------------------------
 fs.mkdirSync(OUT, {recursive: true});
 const write = (name, value) =>
   fs.writeFileSync(path.join(OUT, name), `${JSON.stringify(value, null, 2)}\n`);
+
+write('pytest.json', {lines: pytestLines});
 
 write('metrics.json', metrics);
 write('features.json', {ranked});

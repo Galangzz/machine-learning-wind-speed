@@ -28,6 +28,7 @@ export const Video: React.FC<VideoProps> = ({durations}) => {
 
   return (
     <AbsoluteFill>
+      <Series>
       {SCENES.map((scene, index) => {
         const Scene = scene.Component;
         return (
@@ -37,6 +38,7 @@ export const Video: React.FC<VideoProps> = ({durations}) => {
           </Series.Sequence>
         );
       })}
+      </Series>
     </AbsoluteFill>
   );
 };

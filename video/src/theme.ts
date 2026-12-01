@@ -39,7 +39,7 @@ export const toneColor = (tone: Tone | undefined): string => {
 export const fmt = (value: number, digits = 2): string => {
   const fixed = Math.abs(value).toFixed(digits);
   const [whole, fraction] = fixed.split('.');
-  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const sign = value < 0 ? '−' : '';
   return fraction ? `${sign}${grouped},${fraction}` : `${sign}${grouped}`;
 };

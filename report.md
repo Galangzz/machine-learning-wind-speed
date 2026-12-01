@@ -192,7 +192,15 @@ Pipeline berjalan dan urutan model sebagian konsisten: Linear Regression tetap y
 2. **Urutan SVR dan Fine Tree terbalik.** Pada studi ini SVR justru terburuk (0,5372) sedangkan Fine Tree di tengah (0,5156); pada paper SVR (0,32275) lebih baik daripada Fine Tree (0,44042).
 3. **RMSE lebih besar** untuk semua model (0,49–0,54 versus 0,30–0,44).
 
-Penyebab yang paling mungkin: paper tidak merinci hyperparameter, mekanisme split, dan detail agregasi; ukuran uji hanya 9 observasi sehingga R² sangat tidak stabil (standar deviasi target uji 0,7255 m/s); serta kemungkinan perbedaan periode atau cara pengambilan data. Karena itu hasil ini diposisikan sebagai *sanity check* alur data dan modeling, bukan sebagai replikasi angka.
+Penyebab yang paling mungkin: paper tidak merinci hyperparameter, mekanisme split, dan detail agregasi; ukuran uji hanya 9 observasi sehingga R² sangat tidak stabil (standar deviasi target uji 0,7255 m/s); serta kemungkinan perbedaan periode atau cara pengambilan data.
+
+Untuk menguji seberapa besar efek sembilan titik uji, protokol 42/9/9 diulang 1.000 kali dengan seed berbeda memakai Linear Regression. R² median 0,4240; rentang 5–95% adalah −4,5840 sampai 0,7826; maksimum 0,9160; hanya 0,5% split yang mencapai R² > 0,90; dan tidak ada split yang mencapai 0,95 atau 0,97. R² replikasi 0,4819 karena itu adalah hasil yang wajar, sedangkan R² 0,97 paper berada di luar distribusi yang dapat dihasilkan oleh sembilan bulan uji pada data ini.
+
+![Stabilitas R² replikasi bulanan](results/figures/fig_monthly_split_stability.png)
+
+*Gambar 6. Distribusi R² dari 1.000 split acak pada replikasi bulanan. Garis oranye adalah R² replikasi tesis; garis merah adalah R² paper. Split dengan R² < −1 diklip ke −1 dan diberi anotasi.*
+
+Karena itu hasil ini diposisikan sebagai *sanity check* alur data dan modeling, bukan sebagai replikasi angka.
 
 ---
 
@@ -242,7 +250,7 @@ Permutation importance dihitung pada model ML terbaik (SVR) dengan `n_repeats=30
 | 8 | `wind_speed_lag0` | 0,0080 ± 0,0107 | 0,1293 | 1,6086 |
 
 ![Feature importance](results/figures/fig_feature_importance.png)
-*Gambar 6. Sepuluh fitur teratas menurut permutation importance pada model ML terbaik (SVR).*
+*Gambar 7. Sepuluh fitur teratas menurut permutation importance pada model ML terbaik (SVR).*
 
 Catatan interpretasi:
 
@@ -263,7 +271,7 @@ RMSE pada test 2023, dipilah menurut musim target (`error_by_season.csv`):
 | SON | 1,6378 | 1,6529 | 1,7152 | 1,7946 | 2,2415 | 91 |
 
 ![Error per musim](results/figures/fig_error_by_season.png)
-*Gambar 7. RMSE per musim pada test 2023 untuk keempat model ML dan persistence.*
+*Gambar 8. RMSE per musim pada test 2023 untuk keempat model ML dan persistence.*
 
 Musim dingin (DJF) adalah periode tersulit (RMSE SVR 2,7290 m/s) dan musim panas (JJA) yang termudah (0,9051 m/s). Pola ini konsisten dengan variabilitas angin yang lebih besar pada musim dingin. Keempat model ML mengalahkan persistence di keempat musim, dengan keunggulan SVR terbesar pada DJF (0,9528 m/s) dan terkecil pada JJA (0,3169 m/s). Peringkat antar model ML sendiri tidak stabil: SVR terbaik pada DJF, JJA, dan SON, tetapi pada MAM Random Forest (2,1559) dan Linear Regression (2,1699) lebih baik daripada SVR (2,2758).
 
@@ -278,22 +286,22 @@ RMSE pada test 2023, dipilah menurut tertile kecepatan angin target (`error_by_l
 | Tinggi | 3,0237 | 2,7275 | 2,7671 | 2,8762 | 3,5654 | 122 |
 
 ![Error per level](results/figures/fig_error_by_level.png)
-*Gambar 8. RMSE per tertile kecepatan angin target untuk keempat model ML dan persistence.*
+*Gambar 9. RMSE per tertile kecepatan angin target untuk keempat model ML dan persistence.*
 
 Error SVR terbesar terjadi pada tertile kecepatan angin tinggi (RMSE 3,0237 m/s). Ini adalah kelemahan yang penting secara operasional: justru pada kondisi angin kencang — saat daya yang dibangkitkan paling besar — model terbaik secara agregat paling tidak akurat. Menariknya, pada tertile tinggi Random Forest (2,7275), Linear Regression (2,7671), dan Fine Tree (2,8762) semuanya lebih baik daripada SVR, kebalikan dari pola pada tertile rendah dan sedang. Pada level rendah dan sedang, SVR jauh lebih baik daripada persistence (selisih 0,7818 m/s dan 0,8748 m/s).
 
 ### 6.6 Visualisasi prediksi pada test
 
 ![Time series prediksi](results/figures/fig_test_timeseries.png)
-*Gambar 9. Nilai aktual, prediksi SVR, dan persistence sepanjang test 2023.*
+*Gambar 10. Nilai aktual, prediksi SVR, dan persistence sepanjang test 2023.*
 
 ![Scatter prediksi](results/figures/fig_test_scatter.png)
-*Gambar 10. Prediksi versus aktual model terbaik dengan garis 1:1.*
+*Gambar 11. Prediksi versus aktual model terbaik dengan garis 1:1.*
 
 ![Residual](results/figures/fig_residuals.png)
-*Gambar 11. Distribusi residual model terbaik (predicted − actual).*
+*Gambar 12. Distribusi residual model terbaik (predicted − actual).*
 
-Rata-rata residual adalah −0,2546 m/s dengan standar deviasi 1,9907 m/s: model cenderung sedikit *under-predict*. Sebaran pada Gambar 10 menunjukkan model menyusut ke arah rata-rata — nilai ekstrem tinggi dan rendah tidak terprediksi dengan baik, pola yang khas untuk model regresi pada deret waktu yang bising.
+Rata-rata residual adalah −0,2546 m/s dengan standar deviasi 1,9907 m/s: model cenderung sedikit *under-predict*. Sebaran pada Gambar 11 menunjukkan model menyusut ke arah rata-rata — nilai ekstrem tinggi dan rendah tidak terprediksi dengan baik, pola yang khas untuk model regresi pada deret waktu yang bising.
 
 ---
 

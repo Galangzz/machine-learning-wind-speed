@@ -1,0 +1,347 @@
+1
+00:00:00,000 --> 00:00:05,891
+Setiap kilowatt-jam listrik dari turbin
+angin bergantung pada satu angka yang
+
+2
+00:00:05,891 --> 00:00:08,416
+belum ada: kecepatan angin besok.
+
+3
+00:00:08,416 --> 00:00:13,951
+Paper acuan penelitian ini melaporkan R
+kuadrat nol koma sembilan tujuh.
+
+4
+00:00:13,951 --> 00:00:15,240
+Nyaris sempurna.
+
+5
+00:00:15,240 --> 00:00:21,053
+Tapi ada satu pertanyaan yang jarang
+diajukan: model itu sebenarnya diminta
+
+6
+00:00:21,053 --> 00:00:22,215
+meramalkan apa?
+
+7
+00:00:22,215 --> 00:00:26,765
+Dalam lima menit, kita akan menjalankan
+ulang percobaannya.
+
+8
+00:00:26,765 --> 00:00:32,712
+Dan ketika tugasnya diubah menjadi
+benar-benar meramalkan besok, R kuadratnya
+
+9
+00:00:32,712 --> 00:00:35,029
+jatuh ke nol koma nol delapan.
+
+10
+00:00:35,029 --> 00:00:37,152
+Bukan karena kodenya salah.
+
+11
+00:00:37,152 --> 00:00:42,986
+Sumber datanya menara National Wind
+Technology Center M2 di Boulder, Colorado.
+
+12
+00:00:42,986 --> 00:00:48,667
+Rekaman satu menit selama lima tahun,
+sekitar dua koma enam juta observasi,
+
+13
+00:00:48,667 --> 00:00:54,804
+diagregasi menjadi seribu delapan ratus
+dua puluh enam hari dan enam puluh bulan.
+
+14
+00:00:54,804 --> 00:01:01,065
+Tapi yang paling menentukan bukan jumlah
+datanya, melainkan kapan sebuah informasi
+
+15
+00:01:01,065 --> 00:01:02,133
+boleh dipakai.
+
+16
+00:01:02,133 --> 00:01:08,103
+Pada akhir hari t, pukul dua puluh tiga
+lewat lima puluh sembilan, semua fitur
+
+17
+00:01:08,103 --> 00:01:08,715
+dikunci.
+
+18
+00:01:08,715 --> 00:01:13,353
+Targetnya satu: rata-rata kecepatan angin
+hari t tambah satu.
+
+19
+00:01:13,353 --> 00:01:17,018
+Meteorologi besok tidak boleh bocor
+sedikit pun.
+
+20
+00:01:17,018 --> 00:01:22,906
+Fitur musim tetap boleh, karena tanggal
+besok sudah kita ketahui saat ramalan
+
+21
+00:01:22,906 --> 00:01:23,824
+diterbitkan.
+
+22
+00:01:23,824 --> 00:01:26,829
+Di sinilah banyak model peramalan gagal.
+
+23
+00:01:26,829 --> 00:01:30,885
+Bukan karena algoritmanya, tapi karena
+datanya bocor.
+
+24
+00:01:30,885 --> 00:01:32,838
+Perhatikan dua baris ini.
+
+25
+00:01:32,838 --> 00:01:38,322
+Interpolasi linear terlihat rapi; ia
+mengisi celah satu sampai dua hari.
+
+26
+00:01:38,322 --> 00:01:43,655
+Masalahnya, untuk mengisi hari t, ia
+memakai nilai hari t tambah satu.
+
+27
+00:01:43,655 --> 00:01:47,561
+Itu bukan mengisi data, itu meramal dengan
+jawaban.
+
+28
+00:01:47,561 --> 00:01:53,704
+Yang dipakai hanya forward fill, maksimal
+dua hari, karena ia hanya menarik dari
+
+29
+00:01:53,704 --> 00:01:54,472
+masa lalu.
+
+30
+00:01:54,472 --> 00:02:00,497
+Dan ini bukan sekadar niat: notebook
+menjalankannya sebagai assertion, dan lima
+
+31
+00:02:00,497 --> 00:02:04,463
+belas unit test menjaga jebakan data tetap
+tertutup.
+
+32
+00:02:04,463 --> 00:02:06,491
+Split-nya juga kronologis.
+
+33
+00:02:06,491 --> 00:02:12,828
+Latih dua ribu sembilan belas sampai dua
+ribu dua puluh satu, validasi dua ribu dua
+
+34
+00:02:12,828 --> 00:02:15,806
+puluh dua, uji dua ribu dua puluh tiga.
+
+35
+00:02:15,806 --> 00:02:20,388
+Tidak ada satu baris pun dari masa depan
+yang ikut berlatih.
+
+36
+00:02:20,388 --> 00:02:22,011
+Lima peramal diadu.
+
+37
+00:02:22,011 --> 00:02:26,196
+Persistence, yang hanya menyalin nilai
+hari ini.
+
+38
+00:02:26,196 --> 00:02:30,124
+Linear Regression, dan SVR dengan kernel
+RBF.
+
+39
+00:02:30,124 --> 00:02:33,626
+Fine Tree, pohon keputusan yang dangkal.
+
+40
+00:02:33,626 --> 00:02:36,786
+Dan Random Forest, tiga ratus pohon.
+
+41
+00:02:36,786 --> 00:02:43,450
+Enam belas fitur masuk: delapan lag
+kecepatan angin, arah angin dalam sin dan
+
+42
+00:02:43,450 --> 00:02:49,768
+cos, temperatur, tekanan, kelembapan,
+presipitasi, serta dua fitur musim.
+
+43
+00:02:49,768 --> 00:02:55,476
+Hyperparameter dicari dengan
+TimeSeriesSplit, hanya di dalam data
+
+44
+00:02:55,476 --> 00:02:56,003
+latih.
+
+45
+00:02:56,003 --> 00:03:02,323
+Model final dilatih ulang pada latih plus
+validasi, lalu diuji satu kali.
+
+46
+00:03:02,323 --> 00:03:03,470
+Hasilnya jujur.
+
+47
+00:03:03,470 --> 00:03:06,299
+Semua model mengalahkan persistence.
+
+48
+00:03:06,299 --> 00:03:12,514
+SVR memberi RMSE dua koma nol nol empat
+dua meter per detik, dua puluh tiga koma
+
+49
+00:03:12,514 --> 00:03:16,010
+tujuh persen lebih baik daripada
+persistence.
+
+50
+00:03:16,010 --> 00:03:19,756
+Random Forest dua koma nol nol delapan
+sembilan.
+
+51
+00:03:19,756 --> 00:03:22,968
+Linear Regression dua koma nol dua tujuh.
+
+52
+00:03:22,968 --> 00:03:29,135
+Persistence bahkan kalah dari sekadar
+menebak rata-rata: R kuadratnya minus nol
+
+53
+00:03:29,135 --> 00:03:30,384
+koma lima tujuh.
+
+54
+00:03:30,384 --> 00:03:35,584
+Tapi lihat R kuadrat model terbaik: nol
+koma nol delapan dua tujuh.
+
+55
+00:03:35,584 --> 00:03:40,783
+Di data bulanan, Linear Regression
+mencapai nol koma empat delapan.
+
+56
+00:03:40,783 --> 00:03:47,129
+Jarak dari nol koma sembilan tujuh ke nol
+koma nol delapan bukan kemunduran model.
+
+57
+00:03:47,129 --> 00:03:53,151
+Itu selisih antara menjawab soal yang
+jawabannya sudah ada, dan menjawab soal
+
+58
+00:03:53,151 --> 00:03:54,011
+yang belum.
+
+59
+00:03:54,011 --> 00:03:57,878
+Lalu informasi apa yang benar-benar
+dipakai model?
+
+60
+00:03:57,878 --> 00:03:59,270
+Bukan temperatur.
+
+61
+00:03:59,270 --> 00:04:05,148
+Arah angin menempati dua peringkat
+teratas, disusul musim, baru temperatur.
+
+62
+00:04:05,148 --> 00:04:11,568
+Masuk akal: angin di Boulder bergantung
+pada arah datangnya massa udara dan musim.
+
+63
+00:04:11,568 --> 00:04:13,888
+Pola errornya juga konsisten.
+
+64
+00:04:13,888 --> 00:04:20,264
+Musim dingin paling sulit, RMSE dua koma
+tujuh tiga, meski persistence jauh lebih
+
+65
+00:04:20,264 --> 00:04:22,783
+buruk di tiga koma enam delapan.
+
+66
+00:04:22,783 --> 00:04:26,263
+Musim panas paling mudah, nol koma
+sembilan.
+
+67
+00:04:26,263 --> 00:04:32,466
+Dan satu kelemahan penting: pada hari
+berangin kencang, SVR justru paling tidak
+
+68
+00:04:32,466 --> 00:04:36,550
+akurat, tiga koma nol dua, kalah dari
+Random Forest.
+
+69
+00:04:36,550 --> 00:04:39,044
+Jadi apa yang bisa dibawa pulang?
+
+70
+00:04:39,044 --> 00:04:44,787
+Model yang menang di data bulanan tidak
+otomatis menang di tugas peramalan.
+
+71
+00:04:44,787 --> 00:04:50,985
+Kompleksitas bukan kuncinya: selisih SVR
+dan Linear Regression hanya satu persen.
+
+72
+00:04:50,985 --> 00:04:57,388
+Yang menentukan adalah protokol evaluasi,
+karena protokollah yang memberi arti pada
+
+73
+00:04:57,388 --> 00:04:58,391
+sebuah angka.
+
+74
+00:04:58,391 --> 00:05:03,997
+Dan selama error masih dua meter per
+detik, ramalan ini belum cukup untuk
+
+75
+00:05:03,997 --> 00:05:07,989
+keputusan operasional tanpa interval
+ketidakpastian.

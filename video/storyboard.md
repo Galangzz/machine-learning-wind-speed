@@ -1,7 +1,7 @@
 # Storyboard — Meramalkan Angin Besok
 
 **Format:** 1920×1080, 16:9, 30 fps, H.264 MP4
-**Durasi target:** 5 menit (7 scene)
+**Durasi final:** 5:08 audio · 5:12 video (7 scene, durasi ditentukan audio terukur)
 **Narasi:** Bahasa Indonesia, suara Putra (ElevenLabs, `eleven_multilingual_v2`)
 **Gaya visual:** light academic — kanvas off-white, teks near-black, satu aksen teal, amber khusus untuk baseline/persistence
 
@@ -28,7 +28,7 @@ Semua angka di layar diambil dari `results/*.csv` dan `data/processed/daily.csv`
 
 ---
 
-## Scene 1 — Kail (0:00–0:32)
+## Scene 1 — Kail (0:00–0:37)
 
 **Narasi:** angin sebagai variabel operasional → paper melaporkan R² 0,97 → pertanyaan "model itu diminta meramalkan apa?" → R² jatuh ke 0,0827.
 
@@ -43,7 +43,7 @@ Semua angka di layar diambil dari `results/*.csv` dan `data/processed/daily.csv`
 
 ---
 
-## Scene 2 — Data dan kontrak t+1 (0:32–1:12)
+## Scene 2 — Data dan kontrak t+1 (0:37–1:24)
 
 **Narasi:** menara M2, 1 menit × 5 tahun, 2,6 juta observasi → 1.826 hari, 60 bulan → kontrak informasi: fitur dikunci 23:59 hari t, target t+1, meteorologi besok dilarang, kalender boleh.
 
@@ -56,7 +56,7 @@ Semua angka di layar diambil dari `results/*.csv` dan `data/processed/daily.csv`
 
 ---
 
-## Scene 3 — Disiplin kebocoran (1:12–2:10)
+## Scene 3 — Disiplin kebocoran (1:24–2:20)
 
 **Narasi:** kebocoran bukan soal algoritma → dua baris kode → interpolasi memakai t+1 → ffill hanya masa lalu → assertion + 15 unit test → split kronologis.
 
@@ -72,7 +72,7 @@ Semua angka di layar diambil dari `results/*.csv` dan `data/processed/daily.csv`
 
 ---
 
-## Scene 4 — Lima peramal (2:10–2:42)
+## Scene 4 — Lima peramal (2:20–3:02)
 
 **Narasi:** persistence, LR, SVR RBF, Fine Tree, RF 300 pohon; 16 fitur; tuning TimeSeriesSplit di dalam train; refit train+val; uji sekali.
 
@@ -83,7 +83,7 @@ Semua angka di layar diambil dari `results/*.csv` dan `data/processed/daily.csv`
 
 ---
 
-## Scene 5 — Hasil (2:42–3:38)
+## Scene 5 — Hasil (3:02–3:54)
 
 **Narasi:** semua mengalahkan persistence → SVR 2,0042 (−23,7%) → RF 2,0089 → LR 2,0272 → persistence R² −0,5774 → R² terbaik 0,0827 → bulanan 0,4819 → jarak 0,97→0,08 adalah soal protokol, bukan model.
 
@@ -97,7 +97,7 @@ Semua angka di layar diambil dari `results/*.csv` dan `data/processed/daily.csv`
 
 ---
 
-## Scene 6 — Fitur dan pola error (3:38–4:22)
+## Scene 6 — Fitur dan pola error (3:54–4:36)
 
 **Narasi:** arah angin dua teratas, musim ketiga, temperatur keempat → musim dingin tersulit 2,73 vs persistence 3,68 → musim panas 0,905 → angin kencang: SVR 3,02, kalah dari RF.
 
@@ -108,7 +108,7 @@ Semua angka di layar diambil dari `results/*.csv` dan `data/processed/daily.csv`
 
 ---
 
-## Scene 7 — Penutup (4:22–5:00)
+## Scene 7 — Penutup (4:36–5:08)
 
 **Narasi:** tiga takeaway → error 2 m/s belum cukup untuk operasi tanpa interval ketidakpastian.
 

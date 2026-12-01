@@ -17,6 +17,7 @@ data/raw/
 
 # video build artifacts
 video/node_modules/
-video/out/frames/
+video/out/*
+!video/out/wind-forecast-explainer.mp4
 video/.remotion/
 video/*.png

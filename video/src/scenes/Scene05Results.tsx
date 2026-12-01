@@ -43,7 +43,7 @@ export const Scene05Results: React.FC = () => {
           Semua model mengalahkan persistence
         </div>
 
-        <BarChart rows={ROWS} unit="RMSE (m/s) · uji 2023" enterAt={100} stagger={24} digits={4} />
+        <BarChart rows={ROWS} unit="RMSE (m/s) · uji 2023" enterAt={40} stagger={10} digits={4} />
         <ReferenceLine label={`baseline persistence ${fmt(metrics.persistenceRmse, 4)} m/s`} enterAt={420} />
 
         <div style={{display: 'flex', gap: 64, marginTop: 6}}>

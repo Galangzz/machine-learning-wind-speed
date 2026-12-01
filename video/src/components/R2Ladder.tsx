@@ -47,7 +47,6 @@ const StepBar: React.FC<{step: Step; index: number; max: number; enterAt: number
           fontSize: TYPE.small,
           color: T.muted,
           lineHeight: 1.35,
-          maxWidth: 300,
         }}
       >
         {step.label}

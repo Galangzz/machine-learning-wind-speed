@@ -68,7 +68,7 @@ Tujuan penelitian ini adalah:
 
 | Komponen | Keterangan |
 |---|---|
-| Data Source | National Renewable Energy Laboratory (NREL) |
+| Data Source | National Renewable Energy Laboratory (NREL); NREL Data Catalog DOI [10.7799/1052222](https://doi.org/10.7799/1052222) (paper ref. [35]); laporan 1996 DA-5500-56489 |
 | Location | Boulder, Colorado, United States |
 | Observation Period | 2019–2023 |
 | Data Frequency | Monthly Average |
@@ -153,7 +153,7 @@ Penelitian membandingkan tiga algoritma Machine Learning.
 ### Model Configuration
 
 - **SVM:** Kernel RBF dianggap paling sesuai; nilai `C`, `gamma`, dan `epsilon` tidak dilaporkan.
-- **Fine Tree:** Maximum tree depth dan splitting criteria (Gini/entropy) dipilih pengguna; nilai persis tidak dilaporkan.
+- **Fine Tree:** Maximum tree depth dan splitting criteria dipilih pengguna; nilai persis tidak dilaporkan. Paper menyebut Gini/entropy, yang biasanya untuk klasifikasi; untuk target regresi kontinu, kriteria yang tepat adalah MSE. Studi ini memakai `DecisionTreeRegressor` (MSE).
 - **Linear Regression:** Bentuk regresi linear standar tanpa polynomial features dan tanpa hyperparameter.
 - Semua model dijalankan dengan MATLAB Machine Learning Toolbox.
 

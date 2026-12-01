@@ -257,6 +257,7 @@ Permutation importance dihitung pada model ML terbaik (SVR) dengan `n_repeats=30
 Catatan interpretasi:
 
 - **Arah angin (sin/cos) adalah fitur paling penting**, bukan temperatur. Ini berbeda dari klaim paper bahwa temperatur dominan.
+- **Perbandingan dengan paper bersifat kualitatif.** Paper tidak menjelaskan prosedur perhitungan nilai sensitivitasnya; nilai yang dilaporkan hanya importance ternormalisasi. Permutation importance di sini adalah metode berbeda pada tugas berbeda (harian t+1 vs bulanan *same-period*), sehingga klaim “temperatur dominan” hanya dapat dibandingkan secara kualitatif, bukan sebagai perbandingan metode yang setara.
 - **`doy_cos` (musim) berada di peringkat ketiga**, masuk akal karena rezim angin di Boulder sangat musiman.
 - **Beberapa lag memiliki permutation importance negatif** (`wind_speed_lag2` −0,0309; `wind_speed_lag7` −0,0051). Nilai negatif muncul karena lag kecepatan angin saling berkorelasi tinggi: ketika satu lag dikocok, model masih dapat memakai lag lain, sehingga pengocokan justru tampak menurunkan error. Karena itu peringkat individual lag tidak boleh dibaca sebagai "lag ini tidak berguna"; yang dapat disimpulkan adalah lag secara keseluruhan memberi kontribusi lebih kecil daripada arah angin dan musim.
 - **Koefisien Linear Regression hanya bermakna setelah scaling** Min-Max ke [−1, 1]; besarnya koefisien tidak dapat dibandingkan langsung dengan besaran fisik variabel asli.
@@ -384,6 +385,8 @@ Fisher, N. I. (1993). *Statistical analysis of circular data*. Cambridge Univers
 Hyndman, R. J., & Athanasopoulos, G. (2021). *Forecasting: Principles and practice* (3rd ed.). OTexts.
 
 Jager, D., & Andreas, A. (1996). *NREL National Wind Technology Center (NWTC): M2 Tower; Boulder, Colorado (Data)*. NREL Report No. DA-5500-56489. https://www.osti.gov/biblio/1052222
+
+Jager, D., & Andreas, A. (2014). *NREL National Wind Technology Center (NWTC): M2 Tower; Boulder, Colorado (Data)*. NREL Data Catalog. https://doi.org/10.7799/1052222
 
 ---
 

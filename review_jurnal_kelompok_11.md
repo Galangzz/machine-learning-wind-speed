@@ -120,7 +120,7 @@ Kekurangan paper, baik dari sisi metodologi maupun penyajian, meliputi hal-hal b
 2. **Resolusi temporal kurang memadai**  
    Data bulanan tidak cukup menggambarkan perubahan kecepatan angin dalam jangka pendek. Keterbatasan ini penting karena *forecasting* dapat digunakan untuk kebutuhan operasional yang membutuhkan prediksi lebih sering.
 3. **Detail metodologi belum lengkap**  
-   Informasi tentang konfigurasi hiperparameter, prosedur pemilihan model, dan cara pembagian data belum dijelaskan secara cukup terperinci untuk memastikan reproduktibilitas eksperimen.
+   Paper menjelaskan proporsi split 70/15/15 dan normalisasi Min-Max, tetapi tidak merinci nilai hyperparameter, seed/penugasan acak split, dan metode agregasi bulanan. Informasi ini belum cukup untuk memastikan reproduktibilitas eksperimen.
 4. **Perbandingan algoritma terbatas**  
    Penelitian hanya menguji tiga algoritma. Penambahan model pembanding seperti Random Forest, Gradient Boosting, atau model deret waktu dapat memberikan gambaran yang lebih luas mengenai performa berbagai pendekatan.
 5. **Interpretasi kontribusi fitur perlu diperjelas**  

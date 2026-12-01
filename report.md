@@ -56,7 +56,7 @@ Celah inilah yang diisi penelitian ini: mengevaluasi model yang sama pada tugas 
 
 ### 3.1 Sumber dan periode
 
-Data berasal dari Measurement and Instrumentation Data Center (MIDC), situs NWTC M2, Boulder, Colorado, dengan resolusi satu menit. Pengunduhan dilakukan per bulan melalui API publik MIDC untuk periode 1 Januari 2019 – 31 Desember 2023 (60 bulan, 1.826 hari teoretis). Data diunduh oleh `scripts/download_data.py` dengan mekanisme *checkpoint* per bulan, penulisan atomik, dan validasi jumlah baris, lalu diagregasi oleh `scripts/preprocess.py`.
+Data berasal dari Measurement and Instrumentation Data Center (MIDC), situs NWTC M2, Boulder, Colorado, dengan resolusi satu menit. Paper mencatat situs pada koordinat 39,9106° N, 105,2347° W, elevasi 1.855 m AMSL, zona MST, dengan data dari menara 82 m; temperatur diukur pada tiga level dan kecepatan/arah angin pada enam level. Lima variabel yang dipakai adalah tekanan, temperatur, arah angin, RH, dan presipitasi; paper juga menyebut parameter lain (dew point, barometric pressure, total liquid precipitation, solar radiation) yang tidak masuk model. Pengunduhan dilakukan per bulan melalui API publik MIDC untuk periode 1 Januari 2019 – 31 Desember 2023 (60 bulan, 1.826 hari teoretis). Data diunduh oleh `scripts/download_data.py` dengan mekanisme *checkpoint* per bulan, penulisan atomik, dan validasi jumlah baris, lalu diagregasi oleh `scripts/preprocess.py`.
 
 ### 3.2 Aturan agregasi
 
@@ -92,13 +92,15 @@ Hari dengan temperatur hilang: 19 hari; RH hilang: 2 hari; tekanan, presipitasi,
 
 ### 3.4 Statistik deskriptif dan EDA
 
-| Statistik | Harian | Bulanan |
-|---|---|---|
-| Mean (m/s) | 4,3967 | 4,4004 |
-| Std (m/s) | 2,1418 | 0,7070 |
-| Min (m/s) | 0,1890 | 3,4191 |
-| Median (m/s) | 3,8217 | — |
-| Maks (m/s) | 16,5110 | 6,4758 |
+| Statistik | Harian | Bulanan | Paper (bulanan) |
+|---|---|---:|---:|
+| Mean (m/s) | 4,3967 | 4,4004 | 4,40 |
+| Std (m/s) | 2,1418 | 0,7070 | 0,71 |
+| Min (m/s) | 0,1890 | 3,4191 | 3,34 |
+| Median (m/s) | 3,8217 | 4,2096 | 4,25 |
+| Maks (m/s) | 16,5110 | 6,4758 | 6,56 |
+
+Statistik bulanan ini hampir identik dengan Table 1 paper: mean 4,40 m/s, std 0,71 m/s, min 3,34 m/s, median 4,25 m/s, maks 6,56 m/s. Perbedaan kecil pada min/maks (3,42/6,48 versus 3,34/6,56) konsisten dengan perbedaan cara agregasi; mean dan std hampir sama. Karena itu, selisih R² replikasi bukan disebabkan oleh perbedaan data. Nilai paper diambil dari Table 1; teks paper menyebut 4,25 m/s sebagai *average*, tetapi Table 1 mencatat mean 4,40 dan median 4,25.
 
 Gambar 1 memperlihatkan deret waktu harian dan Gambar 2 klimatologi per bulan kalender; variabilitas harian (std 2,14 m/s) jauh lebih besar daripada variabilitas bulanan (std 0,71 m/s), yang secara langsung menjelaskan mengapa tugas harian lebih sulit daripada tugas bulanan.
 
@@ -172,7 +174,7 @@ RMSE, MSE, MAE, dan R². Perbandingan terhadap persistence dilaporkan sebagai re
 
 ### 4.7 Sanity check replikasi
 
-Untuk replikasi paper, dataset bulanan (60 observasi) memakai lima input seperti paper — tekanan, temperatur, arah angin **dalam derajat sebagai satu fitur**, RH, dan presipitasi — dengan split acak 70/15/15 (`random_state=42`) menghasilkan 42/9/9 observasi, serta normalisasi Min-Max yang di-fit pada latih. Split acak **disengaja** pada bagian ini untuk meniru paper; aturan split kronologis hanya berlaku pada eksperimen utama.
+Untuk replikasi paper, dataset bulanan (60 observasi) memakai lima input seperti paper — tekanan, temperatur, arah angin **dalam derajat sebagai satu fitur**, RH, dan presipitasi — dengan split 70/15/15 yang menghasilkan 42/9/9 observasi, serta normalisasi Min-Max [−1, 1] yang di-fit pada latih. Paper melaporkan proporsi split dan normalisasi tersebut, tetapi tidak melaporkan seed/penugasan acaknya; `random_state=42` adalah pilihan studi ini. Split acak **disengaja** pada bagian ini untuk meniru paper; aturan split kronologis hanya berlaku pada eksperimen utama.
 
 ---
 
@@ -192,7 +194,7 @@ Pipeline berjalan dan urutan model sebagian konsisten: Linear Regression tetap y
 2. **Urutan SVR dan Fine Tree terbalik.** Pada studi ini SVR justru terburuk (0,5372) sedangkan Fine Tree di tengah (0,5156); pada paper SVR (0,32275) lebih baik daripada Fine Tree (0,44042).
 3. **RMSE lebih besar** untuk semua model (0,49–0,54 versus 0,30–0,44).
 
-Penyebab yang paling mungkin: paper tidak merinci hyperparameter, mekanisme split, dan detail agregasi; ukuran uji hanya 9 observasi sehingga R² sangat tidak stabil (standar deviasi target uji 0,7255 m/s); serta kemungkinan perbedaan periode atau cara pengambilan data.
+Penyebab yang paling mungkin: paper merinci proporsi split 70/15/15 dan normalisasi Min-Max, tetapi tidak merinci nilai hyperparameter, seed/penugasan acak split, dan metode agregasi bulanan; ukuran uji hanya 9 observasi sehingga R² sangat tidak stabil (standar deviasi target uji 0,7255 m/s). Table 1 paper mencatat varians kecepatan angin bulanan 0,50 (std 0,71). Dengan MSE 0,087352 dan R² 0,97, varians target uji yang tersirat adalah 2,91 — sekitar 99,9% dari varians maksimum yang mungkin untuk sembilan titik dalam rentang data paper (3,34–6,56 m/s; maksimum 2,916). Artinya, angka paper hanya konsisten dengan set uji yang hampir seluruhnya terdiri dari bulan terendah dan tertinggi, bukan split acak biasa. Ini menjelaskan mengapa distribusi 1.000 split di bawah tidak mencapai 0,97.
 
 Untuk menguji seberapa besar efek sembilan titik uji, protokol 42/9/9 diulang 1.000 kali dengan seed berbeda memakai Linear Regression. R² median 0,4240; rentang 5–95% adalah −4,5840 sampai 0,7826; maksimum 0,9160; hanya 0,5% split yang mencapai R² > 0,90; dan tidak ada split yang mencapai 0,95 atau 0,97. R² replikasi 0,4819 karena itu adalah hasil yang wajar, sedangkan R² 0,97 paper berada di luar distribusi yang dapat dihasilkan oleh sembilan bulan uji pada data ini.
 
@@ -325,7 +327,7 @@ Secara statistik, **tidak secara meyakinkan.** SVR (2,0042) unggul 1,1% dan Rand
 
 ### 7.4 Mengapa hasil berbeda dari paper?
 
-Selain alasan pada 7.1, replikasi bulanan juga tidak mereproduksi angka paper (R² 0,4819 versus 0,97; SVR justru terburuk). Paper tidak melaporkan hyperparameter, cara split, maupun detail agregasi, sehingga beberapa langkah harus dipilih sendiri di sini (grid hyperparameter kecil, Min-Max [−1, 1] yang di-fit pada latih saja, agregasi bulanan langsung dari data satu menit). Perbedaan urutan SVR dan Fine Tree juga dapat berasal dari sensitivitas SVR terhadap skala dan pemilihan hyperparameter pada hanya 42 observasi latih. Studi ini tidak menyimpulkan paper salah; yang dikatakan adalah bahwa angka paper dihasilkan oleh protokol *same-period* pada data bulanan dan tidak dapat diperlakukan sebagai tolok ukur kemampuan peramalan.
+Selain alasan pada 7.1, replikasi bulanan juga tidak mereproduksi angka paper (R² 0,4819 versus 0,97; SVR justru terburuk). Paper melaporkan proporsi split 70/15/15 dan normalisasi Min-Max [−1, 1], tetapi tidak melaporkan nilai hyperparameter, seed/penugasan acak split, maupun metode agregasi bulanan, sehingga beberapa langkah harus dipilih sendiri di sini (grid hyperparameter kecil, Min-Max [−1, 1] yang di-fit pada latih saja, agregasi bulanan langsung dari data satu menit). Angka MSE/R² paper juga menyiratkan varians target uji 2,91, mendekati maksimum sembilan titik dalam rentang data paper (2,916), sehingga split paper kemungkinan sangat ekstrem. Perbedaan urutan SVR dan Fine Tree juga dapat berasal dari sensitivitas SVR terhadap skala dan pemilihan hyperparameter pada hanya 42 observasi latih. Studi ini tidak menyimpulkan paper salah; yang dikatakan adalah bahwa angka paper dihasilkan oleh protokol *same-period* pada data bulanan dan tidak dapat diperlakukan sebagai tolok ukur kemampuan peramalan.
 
 ### 7.5 Implikasi praktis
 

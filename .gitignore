@@ -15,9 +15,6 @@ data/raw/
 # Notebooks
 .ipynb_checkpoints/
 
-# video build artifacts
-video/node_modules/
-video/out/*
-!video/out/wind-forecast-explainer.mp4
-video/.remotion/
-video/*.png
+# Local documentation and video project
+/docs/
+/video/
